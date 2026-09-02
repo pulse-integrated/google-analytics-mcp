@@ -73,3 +73,7 @@ pylintrc.test
 client_secret*.json
 application_default_credentials.json
 google-analytics-adc.json
+# Session tool caches (can contain connector tokens pasted into prompts)
+.poc-toolbox/
+# Deployed connector URLs embed the auth token
+.connector-url*

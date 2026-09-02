@@ -14,6 +14,9 @@ dependencies = [
     "mcp>=1.24.0",
     "google-adk>=1.29.0",
     "httpx>=0.28.1",
+    # Pulse fork: streamable-HTTP transport for remote/org-connector deploys.
+    "starlette>=0.47",
+    "uvicorn>=0.30",
 ]
 keywords = ["google analytics", "analytics", "mcp", "ga4"]
 classifiers = [
@@ -44,6 +47,8 @@ issues = "https://github.com/googleanalytics/google-analytics-mcp/issues"
 analytics-mcp = "analytics_mcp.server:run_server"
 # The previous name of the script. Kept for backwards compatibility.
 google-analytics-mcp = "analytics_mcp.server:run_server"
+# Pulse fork: streamable-HTTP entry point for remote/Cloud Run deployment.
+analytics-mcp-http = "analytics_mcp.http_server:run_http"
 
 [project.optional-dependencies]
 dev = ["black", "nox >=2026.2.9, <2027"]

@@ -1,0 +1,16 @@
+# Keep the build context small and avoid shipping local-only files.
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.nox
+*.egg-info
+
+# Local dev / credential artifacts — must never land in the image.
+setup_credentials.py
+clients.json
+*.php
+.claude
+.poc-toolbox
+deploy

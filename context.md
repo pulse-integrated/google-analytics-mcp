@@ -53,12 +53,46 @@ Reuses the same OAuth client we created for Ads — same GCP project, same clien
 | `gcloud` CLI installed | ✅ |
 | `setup_credentials.py` helper written | ✅ |
 | MCP registered in `~/.claude.json` | ✅ |
-| ADC generated (Luke or Sean runs `setup_credentials.py`) | ⏳ |
-| Enable GA Admin + Data APIs in GCP project | ⏳ — needs Luke (1-click each) |
-| Restart Claude Code | ⏳ |
-| Smoke test (`get_account_summaries`) | ⏳ |
-| Update `/friday-ads-recap` skill to layer GA4 data | ⏳ |
-| Pulse teammate onboarding section in README | ⏳ |
+| GA Admin + Data APIs enabled in GCP project | ✅ |
+| ADC generated via `setup_credentials.py` | ✅ |
+| Restart Claude Code + smoke test | ✅ |
+| Update `/friday-ads-recap` skill to layer GA4 data | ✅ |
+| Pulse teammate onboarding section in README | ✅ |
+| First scoped run (`/friday-ads-recap` on a single client) | ⏳ |
+| Remote HTTP transport + Cloud Run deploy (org-wide connector) | ✅ |
+| All-client remote service (`ga-mcp-all`) deployed + verified | ✅ |
+| All-client connector added in Claude admin settings | ⏳ (org Owner, manual) |
+
+## Org-wide remote connectors
+
+Beyond the local/stdio install, the server can run as a **remote MCP server** and
+be added as a Claude **org connector** (available to every member on desktop /
+web / mobile), scoped to **one GA4 property**. See [`deploy/README.md`](deploy/README.md).
+
+- Transport: `analytics_mcp/http_server.py` — streamable HTTP (Starlette +
+  `StreamableHTTPSessionManager`, stateless), entry point `analytics-mcp-http`.
+- Auth: single shared bearer token (`MCP_AUTH_TOKEN`), fail-closed; presented to
+  Claude via the connector **Request headers** feature (a gated beta). Raw-ASGI
+  gate, not `BaseHTTPMiddleware`, so it doesn't buffer/break SSE.
+- Identity: Cloud Run runtime **service account** (no key file — workload
+  identity), granted **Viewer on one GA4 property**. That ACL is the primary
+  single-site guard.
+- Backstop: `GA_ALLOWED_PROPERTY_ID` pins every by-ID tool in
+  `tools/utils.py:construct_property_rn` (the shared chokepoint). Unset = local
+  behavior unchanged.
+- Hosting: `Dockerfile` (uv, `--frozen --no-dev`); `gcloud run deploy --source .`.
+
+Two services run from this same image in project `balmy-link-497713-u1`:
+
+| Service | Scope | Runtime SA |
+|---|---|---|
+| `ga-mcp` | one property (`GA_ALLOWED_PROPERTY_ID` pin) | `ga-mcp-runtime@…` |
+| `ga-mcp-all` | all 29 client accounts / 41 properties, no pin | `hosting-analytics@…` |
+
+`ga-mcp-all` is deployed by [`deploy/deploy-all-clients.sh`](deploy/deploy-all-clients.sh);
+its scope is purely the service account's GA ACL. Verified 2026-09-02: 9 tools
+over the remote transport, 29 accounts listed, reports returned for properties
+in three different client accounts.
 
 ## Friday recap integration
 

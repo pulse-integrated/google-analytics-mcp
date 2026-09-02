@@ -14,6 +14,7 @@
 
 """Common utilities used by the MCP server."""
 
+import os
 from typing import Any, Dict
 
 import proto
@@ -40,6 +41,20 @@ def construct_property_rn(property_value: int | str) -> str:
                 "with 'properties/' and followed by a number."
             )
         )
+
+    # Pulse fork: single-property lock for the shared org connector. When
+    # GA_ALLOWED_PROPERTY_ID is set, every property-scoped tool is pinned to
+    # that one property (they all flow through this function). This is defense
+    # in depth on top of the service account's GA-level Viewer grant on a
+    # single property. Leave unset for the unrestricted local/stdio setup.
+    allowed = os.environ.get("GA_ALLOWED_PROPERTY_ID", "").strip()
+    if allowed:
+        allowed_num = allowed.split("/")[-1]
+        if str(property_num) != allowed_num:
+            raise ValueError(
+                f"This connector is locked to property {allowed_num}. "
+                f"Property {property_num} is not permitted."
+            )
 
     return f"properties/{property_num}"
 

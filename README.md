@@ -123,6 +123,21 @@ to provide several
 
 ---
 
+## Remote deployment — org-wide Claude connector
+
+The setup above is the **local, per-machine** install (Claude Code, stdio, each
+teammate's own gcloud identity). To make the server available **org-wide to any
+Claude user** (desktop / web / mobile) scoped to **one GA4 property**, deploy it
+as a remote MCP server on Cloud Run and add it as a Claude **custom connector**.
+
+That path runs the same tools over a streamable-HTTP transport
+(`analytics_mcp/http_server.py`, entry point `analytics-mcp-http`), authenticates
+as a single **service account** granted Viewer on one property, gates the
+endpoint with a shared bearer token, and pins the property in code via
+`GA_ALLOWED_PROPERTY_ID`.
+
+**→ Full runbook: [`deploy/README.md`](deploy/README.md).**
+
 ## Tracking upstream
 
 This fork tracks [googleanalytics/google-analytics-mcp](https://github.com/googleanalytics/google-analytics-mcp) as `upstream`. To pull in updates from Google:

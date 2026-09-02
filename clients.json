@@ -1,0 +1,12 @@
+{
+  "ads_to_ga4": {
+    "1221381662": {
+      "ga4_property_id": "342991296",
+      "client_name": "Hungerford",
+      "ga4_property_name": "www.hungerford.com - GA4"
+    }
+  },
+  "unmatched_ads": [],
+  "unmatched_ga4": ["360437894 (sourcit.net - linked to Ads 8252447304, not in Pulse MCC)"],
+  "last_refreshed": "2026-05-28T00:00:00Z"
+}
