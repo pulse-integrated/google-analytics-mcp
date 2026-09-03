@@ -212,7 +212,29 @@ the new GA property (or its account): no redeploy needed.
 
 ## Adding it as the org connector
 
-Same as step 6 above, with two things to remember:
+**Preferred: header auth.** The connector dialog now exposes request headers,
+so set it up as:
+
+- **URL:** `https://ga-mcp-all-818312959370.us-central1.run.app/mcp` (bare, no
+  token in the path)
+- **Authentication:** None. The server runs no OAuth and no authorization
+  server, so leave the auth-client fields alone.
+- **Request header:** `Authorization` = `Bearer <token>` (the value of secret
+  `mcp-auth-token-all`)
+
+The dialog warns that sign-in was "Detected" and that the connector will likely
+fail without it. That detection is just our own 401: an unauthenticated probe
+of `/mcp` correctly answers `401` with `WWW-Authenticate: Bearer`, which is
+bearer auth, not OAuth. Verified 2026-09-03 that the bare URL plus that header
+returns `200` and lists all 9 tools. The warning can be ignored.
+
+Keeping the token in a header instead of the URL path keeps it out of Cloud Run
+access logs and browser history. The token-in-URL form below still works and is
+the fallback if the header method is ever unavailable.
+
+### Fallback: token in the URL path
+
+Two things to remember:
 
 - Use the **full URL including the token path segment** (the script puts it on
   your clipboard and in `deploy/.connector-url-all.txt`, which is gitignored).
